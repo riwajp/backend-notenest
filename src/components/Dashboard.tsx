@@ -68,7 +68,9 @@ const NotesDashboard = () => {
 
   return (
     <div className="w-full max-w-lg mx-auto p-4">
-      <h1 className="text-xl font-bold mb-4">Notes</h1>
+      <div className="flex justify-between">
+        <h1 className="text-xl font-bold mb-4">Notes</h1>
+      </div>
       {error && <p className="text-red-500">{error}</p>}
       {loading && <p>Loading...</p>}
 
