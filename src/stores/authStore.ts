@@ -6,8 +6,10 @@ const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
       token: null,
-      login: (token: string) => set({ token }),
-      logout: () => set({ token: null }),
+      refreshToken: null,
+      login: (token: string, refreshToken: string) =>
+        set({ token, refreshToken }),
+      logout: () => set({ token: null, refreshToken: null }),
     }),
     {
       name: "auth-storage",

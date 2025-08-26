@@ -33,8 +33,7 @@ const AuthForm = ({ mode }: { mode: "login" | "signup" }) => {
     try {
       if (mode === "login") {
         const res = await authApi.login(data.email, data.password);
-        login(res.token);
-        localStorage.setItem("refreshToken", res.refreshToken);
+        login(res.token, res.refreshToken);
 
         navigate("/");
       } else {

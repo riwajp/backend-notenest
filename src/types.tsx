@@ -5,8 +5,9 @@ export type Note = {
   sharedReadOnly?: boolean;
 };
 
-export type AuthState = {
+export interface AuthState {
   token: string | null;
-  login: (token: string) => void;
+  refreshToken: string | null;
+  login: (token: string, refreshToken: string) => void;
   logout: () => void;
-};
+}

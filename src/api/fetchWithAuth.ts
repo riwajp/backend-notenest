@@ -3,6 +3,7 @@ import useAuthStore from "../stores/authStore";
 export const fetchWithAuth = async (url: string, options: RequestInit = {}) => {
   const authStore = useAuthStore.getState();
   let token = authStore.token;
+  const refreshToken = authStore.refreshToken;
 
   const res = await fetch(url, {
     ...options,
@@ -10,7 +11,6 @@ export const fetchWithAuth = async (url: string, options: RequestInit = {}) => {
   });
   if (res.status === 401) {
     // attempt refresh
-    const refreshToken = localStorage.getItem("refreshToken");
     if (!refreshToken) throw new Error("Unauthorized");
     const refreshRes = await fetch(
       `${import.meta.env.VITE_API_BASE_URL}/auth/refresh`,
@@ -23,7 +23,7 @@ export const fetchWithAuth = async (url: string, options: RequestInit = {}) => {
     if (!refreshRes.ok) throw new Error("Session expired");
     const data = await refreshRes.json();
     token = data.token;
-    authStore.login(token as string);
+    authStore.login(token as string, refreshToken);
     return fetch(url, {
       ...options,
       headers: { ...options.headers, Authorization: `Bearer ${token}` },
