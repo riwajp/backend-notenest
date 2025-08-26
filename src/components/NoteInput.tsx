@@ -1,4 +1,3 @@
-// src/components/NoteInput.tsx
 import { useState } from "react";
 
 const NoteInput = ({

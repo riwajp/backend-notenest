@@ -1,4 +1,3 @@
-// src/components/NoteList.tsx
 import type { Note } from "../types";
 import NoteItem from "./NoteItem";
 

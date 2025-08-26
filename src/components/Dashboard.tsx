@@ -1,73 +1,27 @@
-import { useEffect, useState } from "react";
-import * as noteApi from "../api/notes";
+import { useEffect } from "react";
 import NoteEditor from "./NoteEditor";
-import type { Note } from "../types";
 import useAuthStore from "../stores/authStore";
+import useNoteStore from "../stores/noteStore";
 
 const NotesDashboard = () => {
-  const [notes, setNotes] = useState<Note[]>([]);
-  const [selected, setSelected] = useState<Note | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const { logout } = useAuthStore();
 
-  const logout = useAuthStore((s) => s.logout);
-
-  const fetchAllNotes = async () => {
-    setLoading(true);
-    try {
-      const data = await noteApi.fetchNotes();
-      setNotes(data);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const {
+    notes,
+    selected,
+    error,
+    loading,
+    fetchNotes,
+    addNote,
+    updateNote,
+    deleteNote,
+    shareNote,
+    setSelected,
+  } = useNoteStore();
 
   useEffect(() => {
-    fetchAllNotes();
-  }, []);
-
-  const handleAdd = async (title: string, content: string) => {
-    try {
-      const note = await noteApi.createNote(title, content);
-      setNotes((prev) => [note, ...prev]);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      setError(err.message);
-    }
-  };
-
-  const handleUpdate = async (id: string, title: string, content: string) => {
-    try {
-      const note = await noteApi.updateNote(id, title, content);
-      setNotes((prev) => prev.map((n) => (n.id === id ? note : n)));
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      setError(err.message);
-    }
-  };
-
-  const handleDelete = async (id: string) => {
-    try {
-      await noteApi.deleteNote(id);
-      setNotes((prev) => prev.filter((n) => n.id !== id));
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      setError(err.message);
-    }
-  };
-
-  const handleShare = async (id: string) => {
-    try {
-      const link = await noteApi.generateShareLink(id);
-      alert(`Shareable link: ${link}`);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      setError(err.message);
-    }
-  };
+    fetchNotes();
+  }, [fetchNotes]);
 
   return (
     <div className="w-full max-w-lg mx-auto p-4">
@@ -84,7 +38,7 @@ const NotesDashboard = () => {
       {error && <p className="text-red-500">{error}</p>}
       {loading && <p>Loading...</p>}
 
-      <NoteEditor onSave={handleAdd} />
+      <NoteEditor onSave={addNote} />
 
       <div className="space-y-2 mt-4">
         {notes.map((note) => (
@@ -102,13 +56,13 @@ const NotesDashboard = () => {
               </button>
               <button
                 className="text-red-500"
-                onClick={() => handleDelete(note.id)}
+                onClick={() => deleteNote(note.id)}
               >
                 Delete
               </button>
               <button
                 className="text-green-500"
-                onClick={() => handleShare(note.id)}
+                onClick={() => shareNote(note.id)}
               >
                 Share
               </button>
@@ -121,7 +75,7 @@ const NotesDashboard = () => {
         <NoteEditor
           note={selected}
           onSave={(title, content) => {
-            handleUpdate(selected.id, title, content);
+            updateNote(selected.id, title, content);
             setSelected(null);
           }}
           onCancel={() => setSelected(null)}
