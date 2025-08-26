@@ -1,14 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import NoteEditor from "./NoteEditor";
 import useAuthStore from "../stores/authStore";
 import useNoteStore from "../stores/noteStore";
 
 const NotesDashboard = () => {
   const { logout } = useAuthStore();
-
   const {
     notes,
-    selected,
     error,
     loading,
     fetchNotes,
@@ -16,8 +14,14 @@ const NotesDashboard = () => {
     updateNote,
     deleteNote,
     shareNote,
-    setSelected,
   } = useNoteStore();
+
+  const [viewingNote, setViewingNote] = useState<null | (typeof notes)[0]>(
+    null
+  );
+  const [editingNote, setEditingNote] = useState<null | (typeof notes)[0]>(
+    null
+  );
 
   useEffect(() => {
     fetchNotes();
@@ -44,13 +48,14 @@ const NotesDashboard = () => {
         {notes.map((note) => (
           <div
             key={note.id}
-            className="p-2 border rounded flex justify-between items-center"
+            className="p-3 border rounded flex justify-between items-center hover:bg-gray-50 cursor-pointer"
+            onClick={() => setViewingNote(note)}
           >
-            <span>{note.title}</span>
-            <div className="space-x-2">
+            <span className="font-medium">{note.title}</span>
+            <div className="space-x-2" onClick={(e) => e.stopPropagation()}>
               <button
                 className="text-blue-500"
-                onClick={() => setSelected(note)}
+                onClick={() => setEditingNote(note)}
               >
                 Edit
               </button>
@@ -71,15 +76,48 @@ const NotesDashboard = () => {
         ))}
       </div>
 
-      {selected && (
-        <NoteEditor
-          note={selected}
-          onSave={(title, content) => {
-            updateNote(selected.id, title, content);
-            setSelected(null);
-          }}
-          onCancel={() => setSelected(null)}
-        />
+      {viewingNote && !editingNote && (
+        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
+          <div className="bg-white w-full max-w-md rounded-lg shadow-lg p-6">
+            <h2 className="text-xl font-bold mb-2">{viewingNote.title}</h2>
+            <p className="text-gray-700 whitespace-pre-wrap">
+              {viewingNote.content}
+            </p>
+
+            <div className="mt-6 flex justify-end space-x-3">
+              <button
+                onClick={() => setViewingNote(null)}
+                className="px-4 py-2 bg-gray-300 rounded-lg hover:bg-gray-400"
+              >
+                Close
+              </button>
+              <button
+                onClick={() => {
+                  setEditingNote(viewingNote);
+                  setViewingNote(null);
+                }}
+                className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+              >
+                Edit
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {editingNote && (
+        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
+          <div className="bg-white w-full max-w-md rounded-lg shadow-lg p-6">
+            <NoteEditor
+              note={editingNote}
+              onSave={(title, content) => {
+                updateNote(editingNote.id, title, content);
+                setEditingNote(null);
+              }}
+              onCancel={() => setEditingNote(null)}
+            />
+          </div>
+        </div>
       )}
     </div>
   );
